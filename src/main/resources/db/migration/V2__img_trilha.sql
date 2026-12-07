@@ -1,0 +1,1 @@
+ALTER TABLE trilha ADD COLUMN img_trilha VARCHAR(300) NULL;
