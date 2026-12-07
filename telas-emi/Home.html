@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMI - Trilhas</title>
+
+    <link href="https://fonts.cdnfonts.com/css/ica-rubrik-black" rel="stylesheet">
+    <link href="https://fonts.cdnfonts.com/css/poppins" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #7b1fa2;
+            --secondary: #00d4ff;
+            --bg-dark: #0d0d0d;
+            --sidebar-width: 250px;
+            --transition-smooth: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            --neon-glow: 0 0 20px rgba(123, 31, 162, 0.6);
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(123, 31, 162, 0.3);
+
+            --thumb-width: 110px;
+            --thumb-height: 160px;
+            --thumb-gap: 15px;
+            --reflect-mask: linear-gradient(transparent, transparent, rgba(0, 0, 0, 0.5));
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #fff;
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            transition: var(--transition-smooth);
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: calc(var(--sidebar-width) * -1);
+            width: var(--sidebar-width);
+            height: 100%;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(20px);
+            z-index: 1000;
+            transition: var(--transition-smooth);
+            padding: 80px 20px;
+            border-right: 2px solid var(--primary);
+        }
+
+        body.sidebar-open .sidebar {
+            left: 0;
+            box-shadow: 10px 0 30px rgba(123, 31, 162, 0.3);
+        }
+
+        .sidebar-header {
+            font-family: 'ICA Rubrik', sans-serif;
+            color: var(--secondary);
+            font-size: 1.5rem;
+            margin-bottom: 40px;
+            text-align: center;
+            letter-spacing: 2px;
+        }
+
+        .nav-item {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 12px 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.03);
+            border-left: 0px solid var(--primary);
+            transition: 0.3s;
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            background: rgba(123, 31, 162, 0.2);
+            border-left: 5px solid var(--primary);
+            padding-left: 30px;
+            color: var(--secondary);
+        }
+
+        /* --- BOTÃO MENU --- */
+        .menu-btn {
+            position: fixed;
+            top: 25px;
+            left: 25px;
+            z-index: 2000;
+            background: var(--primary);
+            border: none;
+            color: white;
+            width: 45px;
+            height: 45px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            box-shadow: var(--neon-glow);
+            font-size: 20px;
+        }
+
+        body.sidebar-open .menu-btn {
+            left: calc(var(--sidebar-width) + 25px);
+            transform: rotate(90deg);
+        }
+
+        .menu-btn:focus-visible,
+        .arrows button:focus-visible,
+        .abrir:focus-visible,
+        .thumbnail .item:focus-visible {
+            outline: 3px solid var(--secondary);
+            outline-offset: 3px;
+        }
+
+        /* --- CARROSSEL --- */
+        .carousel {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            flex-shrink: 0;
+            transition: var(--transition-smooth);
+            background: #000;
+            overflow: hidden;
+        }
+
+        body.sidebar-open .carousel {
+            width: calc(100vw - var(--sidebar-width));
+            transform: translateX(var(--sidebar-width)) scale(0.98);
+            filter: brightness(0.4);
+        }
+
+        .carousel .list .item {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            pointer-events: none;
+            isolation: isolate;
+            transition: opacity 0.8s ease-in-out;
+            display: flex;
+            align-items: center;
+        }
+
+        .carousel .list .item:nth-child(1) {
+            opacity: 1;
+            z-index: 10;
+            pointer-events: auto;
+        }
+
+        /* Fundo do slide: <img> quando há imagem, gradiente quando não há */
+        .carousel .list .item .bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(0.5);
+            z-index: -1;
+        }
+
+        .bg.sem-imagem {
+            background:
+                radial-gradient(circle at 80% 20%, rgba(0, 212, 255, 0.25), transparent 45%),
+                linear-gradient(135deg, #1a0833, #0a2f3d);
+        }
+
+        /* --- CONTEÚDO --- */
+        .content {
+            padding: 0 10%;
+            width: 100%;
+            z-index: 20;
+        }
+
+        .content .topic {
+            color: var(--secondary);
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            letter-spacing: 5px;
+            margin-bottom: 10px;
+            opacity: 0;
+            text-transform: uppercase;
+        }
+
+        .content .title {
+            font-family: 'ICA Rubrik', sans-serif;
+            font-size: clamp(2.5rem, 8vw, 7rem);
+            font-weight: 900;
+            line-height: 0.95;
+            color: white;
+            text-shadow: var(--neon-glow);
+            opacity: 0;
+            max-width: 70%;
+            overflow-wrap: anywhere;
+        }
+
+        .abrir {
+            display: inline-block;
+            margin-top: 30px;
+            padding: 14px 28px;
+            border-radius: 10px;
+            background: var(--primary);
+            color: #fff;
+            text-decoration: none;
+            font-weight: 600;
+            box-shadow: var(--neon-glow);
+            transition: 0.3s;
+            opacity: 0;
+        }
+
+        .abrir:hover {
+            background: var(--secondary);
+            color: #000;
+            box-shadow: 0 0 20px var(--secondary);
+        }
+
+        .carousel .list .item:nth-child(1) .title {
+            animation: showText 0.8s 0.2s forwards;
+        }
+
+        .carousel .list .item:nth-child(1) .topic {
+            animation: showText 0.8s 0.4s forwards;
+        }
+
+        .carousel .list .item:nth-child(1) .abrir {
+            animation: showText 0.8s 0.6s forwards;
+        }
+
+        @keyframes showText {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+                filter: blur(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+                filter: blur(0);
+            }
+        }
+
+        /* --- MINIATURAS COM REFLEXO --- */
+       .thumbnail {
+    position: fixed; /* garante que fica preso no canto da tela */
+    bottom: 50px;
+    right: 50px;
+    left: auto;
+    display: flex;
+    flex-direction: row;
+    gap: var(--thumb-gap);
+    z-index: 100;
+}
+
+.thumbnail .item:nth-child(n+5) {
+    display: none;
+}
+
+.thumbnail .item {
+    position: relative; /* necessário para posicionar o título dentro do cartão */
+    width: var(--thumb-width);
+    height: var(--thumb-height);
+    flex-shrink: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2px solid rgba(255, 255, 255, 0.15);
+    cursor: pointer;
+    transition: 0.3s;
+    -webkit-box-reflect: below 10px var(--reflect-mask);
+}
+
+.thumbnail .item:hover {
+    border-color: var(--secondary);
+    box-shadow: 0 0 15px var(--secondary);
+    transform: translateY(-10px);
+}
+
+.thumbnail .item img,
+.thumbnail .item .thumb-fallback {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* Nome da trilha por cima da miniatura */
+.thumbnail .item .thumb-title {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 20px 8px 8px;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+        .thumb-fallback {
+            display: flex;
+            align-items: flex-end;
+            padding: 10px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+            background: linear-gradient(135deg, #1a0833, #0a2f3d);
+        }
+
+        /* --- SETAS --- */
+        .arrows {
+            position: absolute;
+            bottom: 50px;
+            left: 10%;
+            display: flex;
+            gap: 15px;
+            z-index: 100;
+        }
+
+        .arrows button {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            background: var(--primary);
+            border: none;
+            color: #fff;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: var(--neon-glow);
+        }
+
+        .arrows button:hover {
+            background: var(--secondary);
+            color: #000;
+            box-shadow: 0 0 20px var(--secondary);
+        }
+
+        /* --- ESTADO VAZIO / CARREGANDO --- */
+        .estado {
+            position: absolute;
+            inset: 0;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-align: center;
+            padding: 0 10%;
+            z-index: 50;
+        }
+
+        .estado.ativo {
+            display: flex;
+        }
+
+        .estado h2 {
+            font-family: 'ICA Rubrik', sans-serif;
+            font-size: clamp(1.8rem, 4vw, 3rem);
+            text-shadow: var(--neon-glow);
+        }
+
+        .estado p {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* --- AVISO DE ERRO (usado por mostrarErro do api.js) --- */
+        #aviso {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 3000;
+            max-width: 90vw;
+        }
+
+        #aviso:empty {
+            display: none;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(20, 20, 20, 0.8);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+        @media (max-width: 700px) {
+            :root {
+                --thumb-width: 70px;
+                --thumb-height: 100px;
+                --thumb-gap: 10px;
+            }
+
+            .thumbnail {
+                right: 20px;
+                bottom: 100px;
+            }
+
+            .thumbnail .item:nth-child(n+4) {
+                display: none;
+            }
+
+            .arrows {
+                left: 20px;
+            }
+
+            .content .title {
+                max-width: 100%;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body id="main-body">
+
+    <button class="menu-btn" id="menu-btn" aria-label="Abrir menu">☰</button>
+
+    <nav class="sidebar">
+        <div class="sidebar-header">SISTEMA</div>
+        <div class="sidebar-nav">
+            <a href="Medalhas.htm" class="nav-item">DASHBOARD</a>
+            <a href="Missoes.htm" class="nav-item">MISSÕES</a>
+            <a href="EMI.html" class="nav-item">TUTORA</a>
+            <a href="Perfil.html" class="nav-item">PERFIL</a>
+        
+        </div>
+    </nav>
+
+    <main class="carousel">
+        <!-- slides e miniaturas são criados via JavaScript a partir de GET /trilhas -->
+        <div class="list"></div>
+
+        <div class="estado ativo" id="estado">
+            <h2>Carregando trilhas...</h2>
+        </div>
+
+        <div class="thumbnail"></div>
+
+        <div class="arrows" id="arrows" hidden>
+            <button id="prev" aria-label="Trilha anterior">←</button>
+            <button id="next" aria-label="Próxima trilha">→</button>
+        </div>
+    </main>
+
+    <div id="aviso" role="alert"></div>
+
+    <script src="api.js"></script>
+    <script>
+        // Endereço da API, usado só para montar o link das imagens salvas em /uploads/...
+        // Ajuste se a sua API não rodar em localhost:8080 ou se o api.js já tiver essa constante.
+        const IMG_BASE = "http://localhost:8080";
+
+        exigirLogin();
+
+        const body = document.getElementById('main-body');
+        const menuBtn = document.getElementById('menu-btn');
+        const nextBtn = document.getElementById('next');
+        const prevBtn = document.getElementById('prev');
+        const arrows = document.getElementById('arrows');
+        const estado = document.getElementById('estado');
+        const listHTML = document.querySelector('.list');
+        const thumbHTML = document.querySelector('.thumbnail');
+
+        // ---------- Sidebar ----------
+        menuBtn.onclick = () => {
+            body.classList.toggle('sidebar-open');
+            const aberto = body.classList.contains('sidebar-open');
+            menuBtn.innerText = aberto ? '✕' : '☰';
+            menuBtn.setAttribute('aria-label', aberto ? 'Fechar menu' : 'Abrir menu');
+        };
+
+        // ---------- Montagem do carrossel ----------
+        function urlImagem(u) {
+            if (!u) return null;
+            return /^https?:\/\//i.test(u) ? u : IMG_BASE + u;
+        }
+
+        function criarFundo(src) {
+            if (!src) {
+                const div = document.createElement('div');
+                div.className = 'bg sem-imagem';
+                return div;
+            }
+            const img = document.createElement('img');
+            img.className = 'bg';
+            img.alt = '';
+            img.src = src;
+            img.onerror = () => img.replaceWith(criarFundo(null)); // imagem quebrada: usa o gradiente
+            return img;
+        }
+
+        function criarSlide(trilha) {
+            const item = document.createElement('div');
+            item.className = 'item';
+
+ 
+
+            const content = document.createElement('div');
+            content.className = 'content';
+
+            const topic = document.createElement('div');
+            topic.className = 'topic';
+            topic.textContent = 'Trilha';
+
+            const title = document.createElement('div');
+            title.className = 'title';
+            title.textContent = trilha.nomeTrilha;
+
+            const abrir = document.createElement('a');
+            abrir.className = 'abrir';
+            abrir.href = 'modulos.html?idTrilha=' + encodeURIComponent(trilha.idTrilha);
+            abrir.textContent = 'Abrir trilha';
+                       
+            content.append(topic, title, abrir);
+            item.append(criarFundo(urlImagem(trilha.img_trilha || trilha.imagemUrl)), content);
+            return item;
+
+           
+        }
+
+      function criarMiniatura(trilha) {
+    const thumb = document.createElement('div');
+    thumb.className = 'item';
+    thumb.tabIndex = 0;
+    thumb.setAttribute('role', 'button');
+    thumb.setAttribute('aria-label', 'Ir para ' + trilha.nomeTrilha);
+
+    const src = urlImagem(trilha.img_trilha || trilha.imagemUrl);
+    if (src) {
+        const img = document.createElement('img');
+        img.alt = trilha.nomeTrilha;
+        img.src = src;
+        img.onerror = () => img.replaceWith(fallbackMiniatura(trilha));
+        thumb.append(img);
+    } else {
+        thumb.append(fallbackMiniatura(trilha));
+    }
+
+    const label = document.createElement('div');
+    label.className = 'thumb-title';
+    label.textContent = trilha.nomeTrilha;
+    thumb.append(label);
+
+    const ir = () => irParaMiniatura(thumb);
+    thumb.onclick = ir;
+    thumb.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ir(); } };
+    return thumb;
+}
+        function fallbackMiniatura(trilha) {
+            const d = document.createElement('div');
+            d.className = 'thumb-fallback';
+            d.textContent = trilha.nomeTrilha;
+            return d;
+        }
+
+        function mostrarEstado(titulo, texto) {
+            estado.innerHTML = '';
+            const h = document.createElement('h2');
+            h.textContent = titulo;
+            estado.append(h);
+            if (texto) {
+                const p = document.createElement('p');
+                p.textContent = texto;
+                estado.append(p);
+            }
+            estado.classList.add('ativo');
+        }
+
+        async function carregarTrilhas() {
+            try {
+                const trilhas = await api('/trilhas');
+
+                if (!trilhas.length) {
+                    mostrarEstado('Ainda não há trilhas', 'Cadastre a primeira com POST /trilhas.');
+                    return;
+                }
+
+                trilhas.forEach(t => {
+                    listHTML.appendChild(criarSlide(t));
+                    thumbHTML.appendChild(criarMiniatura(t));
+                });
+
+                estado.classList.remove('ativo');
+                arrows.hidden = trilhas.length < 2;
+            } catch (e) {
+                mostrarEstado('Não foi possível carregar as trilhas', 'Confira se a API está no ar e tente de novo.');
+                if (typeof mostrarErro === 'function') mostrarErro(e);
+            }
+        }
+
+        // ---------- Movimento ----------
+        let isAnimating = false;
+
+        function showSlider(type) {
+            if (isAnimating) return;
+            const sliderItems = listHTML.querySelectorAll('.item');
+            const thumbItems = thumbHTML.querySelectorAll('.item');
+            if (sliderItems.length < 2) return;
+            isAnimating = true;
+
+            if (type === 'next') {
+                listHTML.appendChild(sliderItems[0]);
+                thumbHTML.appendChild(thumbItems[0]);
+            } else {
+                listHTML.prepend(sliderItems[sliderItems.length - 1]);
+                thumbHTML.prepend(thumbItems[thumbItems.length - 1]);
+            }
+
+            setTimeout(() => { isAnimating = false; }, 800);
+        }
+
+        // Clicar numa miniatura traz aquela trilha para frente
+        function irParaMiniatura(thumb) {
+            if (isAnimating) return;
+            const thumbs = Array.from(thumbHTML.querySelectorAll('.item'));
+            const indice = thumbs.indexOf(thumb);
+            if (indice <= 0) return;
+            isAnimating = true;
+
+            for (let i = 0; i < indice; i++) {
+                listHTML.appendChild(listHTML.querySelector('.item'));
+                thumbHTML.appendChild(thumbHTML.querySelector('.item'));
+            }
+
+            setTimeout(() => { isAnimating = false; }, 800);
+        }
+
+        nextBtn.onclick = () => showSlider('next');
+        prevBtn.onclick = () => showSlider('prev');
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') showSlider('next');
+            if (e.key === 'ArrowLeft') showSlider('prev');
+        });
+
+        carregarTrilhas();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SISTEMA NEON - LOGIN</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* --- ESTILOS GERAIS --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #000;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            perspective: 1200px;
+        }
+
+        /* --- TELA DE CADASTRO / LOGIN --- */
+        #cadastro-screen {
+            background: #111;
+            padding: 40px;
+            border-radius: 15px;
+            border: 1px solid #bc13fe;
+            box-shadow: 0 0 20px rgba(188, 19, 254, 0.2);
+            width: 100%;
+            max-width: 400px;
+            z-index: 10;
+            transition: 0.5s;
+        }
+
+        h2 { color: #bc13fe; margin-bottom: 20px; text-align: center; letter-spacing: 2px; }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            background: #000;
+            border: 1px solid #333;
+            color: #fff;
+            border-radius: 5px;
+            outline: none;
+            color-scheme: dark;
+        }
+
+        input:focus { border-color: #bc13fe; }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 20px;
+            background: #bc13fe;
+            border: none;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: 0.3s;
+        }
+
+        button:hover { background: #9d00e0; box-shadow: 0 0 15px #bc13fe; }
+
+        button.secundario {
+            margin-top: 10px;
+            background: transparent;
+            border: 1px solid #bc13fe;
+        }
+
+        button.secundario:hover { background: rgba(188, 19, 254, 0.15); }
+
+        /* --- AVISO DE ERRO / SUCESSO (usado pelo api.js) --- */
+        #aviso {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            max-width: 90%;
+            padding: 12px 20px;
+            border-radius: 8px;
+            background: #2a0010;
+            border: 1px solid #ff3b6b;
+            color: #ff9db5;
+            text-align: center;
+            z-index: 10000;
+        }
+
+        #aviso.ok {
+            background: #0c2a14;
+            border-color: #2ed573;
+            color: #9dffbf;
+        }
+
+        /* --- LOADER (CUBO 3D) --- */
+        #loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #000;
+            display: none; /* Escondido inicialmente */
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        .container {
+            position: relative;
+            transform-style: preserve-3d;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: purplePulse 3s infinite ease-in-out;
+        }
+
+        @keyframes purplePulse {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.3) drop-shadow(0 0 30px rgba(188,19,254,0.4)); }
+        }
+
+        .cube {
+            position: relative;
+            width: 300px;
+            height: 40px;
+            transform-style: preserve-3d;
+            animation: animate 4s linear infinite;
+        }
+
+        @keyframes animate {
+            0% { transform: translateY(-120px) rotateX(-30deg) rotateY(0deg); }
+            100% { transform: translateY(-120px) rotateX(-30deg) rotateY(360deg); }
+        }
+
+        .box {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+        }
+
+        .box span {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(#151515, #bc13fe);
+            transform: rotateY(calc(90deg * var(--i))) translateZ(150px);
+        }
+
+        .top {
+            position: absolute;
+            top: -130px; left: 0;
+            width: 300px; height: 300px;
+            background: #222;
+            transform: rotateX(90deg) translatez(20px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transform-style: preserve-3d;
+        }
+
+        .top i {
+            position: absolute;
+            font-size: 12em;
+            color: #bc13fe;
+            text-shadow: 0 0 50px rgba(188,19,254,0.5), 0 0 100px rgba(188,19,254,1);
+            transform: translateZ(1px);
+        }
+
+        .top::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0;
+            width: 300px; height: 300px;
+            background: rgba(188,19,254,1);
+            transform: translateZ(-450px);
+            filter: blur(60px);
+            box-shadow: 0 0 500px rgba(188,19,254,1);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. TELA DE CADASTRO / LOGIN -->
+    <div id="cadastro-screen">
+        <h2>Bem vindo!</h2>
+        <form id="formCadastro">
+            <input type="text" placeholder="Usuário" id="usuario" required>
+            <input type="email" placeholder="E-mail" id="email" required>
+            <input type="password" placeholder="Senha" id="senha" required>
+            <input type="date" id="nascimento" required>
+            <button type="submit" id="criar">Criar</button>
+            <button type="button" id="entrar" class="secundario">Entrar</button>
+        </form>
+    </div>
+
+    <!-- 2. LOADER ROXO 3D -->
+    <div id="loader">
+        <div class="container">
+            <div class="cube">
+                <div class="top">
+                    <i class="fa-brands fa-x-twitter"></i>
+                </div>
+                <div class="box">
+                    <span style="--i:0"></span>
+                    <span style="--i:1"></span>
+                    <span style="--i:2"></span>
+                    <span style="--i:3"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="aviso" role="alert"></div>
+
+    <script src="api.js"></script>
+    <script>
+        const v = id => document.getElementById(id).value.trim();
+        const form = document.getElementById("formCadastro");
+        const telaCadastro = document.getElementById("cadastro-screen");
+        const loader = document.getElementById("loader");
+        const pausa = ms => new Promise(r => setTimeout(r, ms));
+async function entrar() {
+  const email = document.getElementById("email").value;
+  const senhaHash = await sha256(document.getElementById("senha").value);
+
+  try {
+    const usuario = await api("/usuarios/login", {
+      method: "POST",
+      body: JSON.stringify({ email, senha: senhaHash })
+    });
+    localStorage.setItem("idUsuario", usuario.id);
+    location.href = "inicio.html";
+  } catch (e) {
+    mostrarErro(e);
+  }
+}
+        function carregando(ligado) {
+            telaCadastro.style.display = ligado ? "none" : "block";
+            if (ligado) {
+                loader.style.display = "flex";
+                setTimeout(() => { loader.style.opacity = "1"; }, 50);
+            } else {
+                loader.style.opacity = "0";
+                loader.style.display = "none";
+            }
+        }
+// Faz o login na API e guarda o usuário (o api.js usa isso no exigirLogin)
+async function logar() {
+    const corpo = { email: v("email"), senha: v("senha") };
+    if (v("nascimento")) corpo.dataNascimento = v("nascimento");
+    const u = await api("/auth/login", { method: "POST", body: JSON.stringify(corpo) });
+    localStorage.setItem("idUsuario", u.idUsuario);
+}
+
+async function criar() {
+    await api("/usuarios", {
+        method: "POST",
+        body: JSON.stringify({
+            nomeUsuario: v("usuario"),
+            email: v("email"),
+            senha: v("senha"),
+            dataNascimento: v("nascimento") // Chave 'dataNascimento' (Java) recebendo o id 'nascimento' (HTML)
+        })
+    });
+    await logar();
+}
+
+        // Mostra o cubo, roda a ação e, se der certo, vai para a página inicial.
+        // O cubo fica pelo menos 1,5 s na tela para a animação aparecer.
+        async function executar(acao) {
+            carregando(true);
+            try {
+                await Promise.all([acao(), pausa(1500)]);
+                location.href = "Home.html";
+            } catch (e) {
+                carregando(false);
+                mostrarErro(e);
+            }
+        }
+
+        form.addEventListener("submit", e => {
+            e.preventDefault();
+            executar(criar);
+        });
+
+        document.getElementById("entrar").onclick = () => {
+            if (!v("email") || !v("senha")) return avisar("Preencha e-mail e senha.");
+            executar(logar);
+        };
+    </script>
+
+</body>
+</html>

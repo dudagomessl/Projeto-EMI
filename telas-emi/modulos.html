@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EMI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  body { background: #1e63d6; font-family: "Nunito", sans-serif; color: #fff; margin: 0; }
+  #app { max-width: 1000px; margin: 0 auto; padding: 24px 16px 60px; }
+  .titulo-trilha {
+    font-size: clamp(2.4rem, 7vw, 4.5rem);
+    font-weight: 800;
+    text-align: center;
+    margin: 24px 0 6px;
+    text-shadow: 0 4px 0 rgba(0,0,0,.18);
+  }
+  .sub { text-align: center; opacity: .9; margin-bottom: 32px; font-size: 1.1rem; }
+  .grade {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+  }
+  .cartao {
+    display: flex; flex-direction: column; justify-content: space-between;
+    min-height: 180px; padding: 20px; border-radius: 18px;
+    color: #fff; text-decoration: none;
+    box-shadow: 0 6px 0 rgba(0,0,0,.2);
+    transition: transform .15s, box-shadow .15s;
+  }
+  .cartao:hover { transform: translateY(-4px); box-shadow: 0 10px 0 rgba(0,0,0,.2); }
+  .cartao strong { font-size: 1.35rem; font-weight: 800; }
+  .cartao small { font-size: .95rem; opacity: .95; margin-top: 10px; line-height: 1.35; }
+  #aviso { text-align: center; }
+  .btn-sair {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: 50px;
+  padding: 10px 20px;
+  border-radius: 12px;
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  background: rgba(59, 7, 100, 0.3);
+  backdrop-filter: blur(8px);
+  color: #f3e8ff;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  text-decoration: none;
+  box-shadow: 0 0 15px rgba(168, 85, 247, 0.15);
+  transition: all 0.3s ease;
+}
+
+.btn-sair i {
+  color: #22d3ee;
+  transition: transform 0.3s ease;
+}
+
+.btn-sair:hover {
+  background: rgba(88, 28, 135, 0.5);
+  border-color: #22d3ee;
+  color: #ffffff;
+  box-shadow: 0 0 20px rgba(34, 211, 238, 0.35);
+}
+
+.btn-sair:hover i {
+  transform: translateX(-4px);
+}
+
+.btn-sair:active {
+  transform: scale(0.95);
+}
+</style>
+</head>
+
+      
+<body>
+
+   
+      <a href="Home.html" class='btn-sair' >
+  <i class="fa-solid fa-arrow-left text-cyan-200 transition-transform duration-300 group-hover:-translate-x-1"></i>
+  <span>Sair</span>
+</a>
+  <main id="app"></main>
+  <div id="aviso" role="alert"></div>
+
+  <script src="api.js"></script>
+  <script>
+exigirLogin(); 
+
+const CORES = ["#ff6b6b", "#ffa502", "#2ed573", "#a55eea", "#ff4fa3", "#1dd1a1", "#feca57", "#ee5a24"];
+
+(async () => {
+  const app = document.getElementById("app");
+  const idTrilha = param("idTrilha");
+
+  const titulo = el("h1", "Módulos", "titulo-trilha");
+  app.append(titulo, el("p", "Escolha um capítulo.", "sub"));
+
+  try {
+    const trilha = await api("/trilhas/" + idTrilha);
+    titulo.textContent = trilha.nomeTrilha;
+  } catch (e) { /* mantém "Módulos" se não achar a trilha */ }
+
+  try {
+    const mods = await api("/modulos?idTrilha=" + idTrilha);
+    if (!mods.length) { app.append(el("p", "Esta trilha ainda não tem módulos.", "sub")); return; }
+
+    const grade = el("div", null, "grade");
+    mods.forEach((m, i) => {
+      const a = el("a", null, "cartao");
+      a.style.background = CORES[i % CORES.length];
+      a.href = "moduloMapa.html?idModulo=" + m.idModulo;
+      a.append(el("strong", m.nomeModulo), el("small", m.descricao));
+      grade.append(a);
+    });
+    app.append(grade);
+  } catch (e) { mostrarErro(e); }
+})();
+  </script>
+</body>
+</html>

@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fases do módulo</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background-color: var(--cor-fundo, aquamarine);
+  overflow-x: auto;
+  font-family: "Montserrat", sans-serif;
+}
+
+.head {
+  background-color: var(--cor-topo, blueviolet);
+  display: flex;
+  width: 100%;
+  position: sticky;
+  left: 0;
+  top: 0;
+  z-index: 10;
+}
+.head p {
+  padding: 15px;
+  color: #fff;
+  flex: 1;
+  text-align: center;
+  font-weight: 600;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+.titulo-modulo {
+  font-family: "Bebas Neue", sans-serif;
+  font-size: 44px;
+  letter-spacing: 4px;
+  text-align: center;
+  color: #1a1a1a;
+  margin: 40px 0 70px;
+  position: sticky;
+  left: 0;
+}
+
+.mensagem {
+  position: sticky;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  padding: 20px;
+  font-size: 18px;
+  color: #1a1a1a;
+}
+
+.estrada-infinita {
+  position: relative;
+  width: 100%;
+  height: 360px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='360' viewBox='0 0 600 360'%3E%3Cpath d='M -150 285 C 0 180, 0 180, 150 75 C 300 180, 300 180, 450 285 C 600 180, 600 180, 750 75' fill='none' stroke='rgba(0,0,0,0.2)' stroke-width='76' transform='translate(0, 14)'/%3E%3Cpath d='M -150 285 C 0 180, 0 180, 150 75 C 300 180, 300 180, 450 285 C 600 180, 600 180, 750 75' fill='none' stroke='%23f1f3f5' stroke-width='76'/%3E%3Cpath d='M -150 285 C 0 180, 0 180, 150 75 C 300 180, 300 180, 450 285 C 600 180, 600 180, 750 75' fill='none' stroke='%232b3035' stroke-width='76' stroke-dasharray='24,24'/%3E%3Cpath d='M -150 285 C 0 180, 0 180, 150 75 C 300 180, 300 180, 450 285 C 600 180, 600 180, 750 75' fill='none' stroke='%23434a52' stroke-width='62'/%3E%3Cpath d='M -150 285 C 0 180, 0 180, 150 75 C 300 180, 300 180, 450 285 C 600 180, 600 180, 750 75' fill='none' stroke='%23ffd43b' stroke-width='5' stroke-dasharray='18,18'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-position: left top;
+}
+
+.fase {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+.fase:hover { transform: translate(-50%, -50%) scale(1.12); }
+.fase model-viewer {
+  width: 120px;
+  height: 100px;
+  background: transparent;
+  --poster-color: transparent;
+}
+.rotulo {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: none;
+  z-index: 999;
+}
+.card {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 50vw;
+  height: 100vh;
+  background: #fff;
+  padding: 24px;
+  box-shadow: -4px 0 16px rgba(0, 0, 0, 0.25);
+  overflow-y: auto;
+  z-index: 1000;
+  display: none;
+}
+.overlay.ativo, .card.ativo { display: block; }
+.fechar {
+  float: right;
+  border: none;
+  background: none;
+  font-size: 24px;
+  cursor: pointer;
+}
+.card-tag {
+  display: inline-block;
+  margin-top: 16px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--cor-topo, blueviolet);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.card h2 { margin: 14px 0; font-size: 30px; }
+.card p { line-height: 1.6; color: #333; }
+.entrar {
+  margin-top: 28px;
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: 10px;
+  background: var(--cor-topo, blueviolet);
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+.entrar:hover { filter: brightness(1.15); }
+
+/* estados das fases */
+.fase.preso model-viewer { filter: grayscale(1) brightness(.7); }
+.fase.preso { cursor: not-allowed; }
+.fase.preso:hover { transform: translate(-50%, -50%); }
+.fase.feito .rotulo { background: #2b8a3e; }
+.fase.desafio .rotulo { background: #c92a2a; }
+.fase .sinal {
+  position: absolute; top: -6px; right: -6px;
+  width: 30px; height: 30px; border-radius: 50%;
+  background: #fff; display: flex; align-items: center; justify-content: center;
+  font-size: 16px; box-shadow: 0 2px 6px rgba(0,0,0,.3); z-index: 2;
+}
+.entrar:disabled { background: #868e96; cursor: not-allowed; filter: none; }
+@media (max-width: 700px) {
+  .card { width: 100vw; }
+}
+</style>
+</head>
+
+<body>
+  <div class="head">
+    <p onclick="irPraMateria()">MATERIA</p>
+    <p onclick="sairDaConta()">SAIR</p>
+    <p onclick="tutoraIr()">TUTORA</p>
+  </div>
+
+  <h1 class="titulo-modulo" id="titulo-modulo">...</h1>
+
+  <div class="estrada-infinita" id="estrada">
+    <div class="mensagem" id="mensagem"></div>
+  </div>
+
+  <div class="overlay" id="overlay"></div>
+
+  <div class="card" id="card">
+    <button class="fechar" id="fechar">✕</button>
+    <span class="card-tag" id="card-tag"></span>
+    <h2 id="card-titulo"></h2>
+    <p id="card-descricao"></p>
+    <button class="entrar" id="entrar">ENTRAR NA AULA</button>
+  </div>
+
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+  <script src="api.js"></script>
+  <script>
+    const ESPACO = 220;
+    const MODELOS = {
+      aula:    'PhaseTCC.glb',
+      desafio: 'PhaseTCCDesafio.glb',
+      final:   'PhaseTCCDesafioFinal.glb'
+    };
+    const estrada = document.getElementById('estrada');
+    const tituloModulo = document.getElementById('titulo-modulo');
+    const card = document.getElementById('card');
+    const overlay = document.getElementById('overlay');
+    const entrar = document.getElementById('entrar');
+
+    let idTrilhaAtual = null;
+
+    function tutoraIr() {
+      location.href = 'EMI.html';
+    }
+    function sairDaConta() {
+      localStorage.clear();
+      location.href = 'index.html';
+    }
+    function irPraMateria() {
+      if (idTrilhaAtual) {
+        location.href = 'modulos.html?idTrilha=' + idTrilhaAtual;
+      } else {
+        location.href = 'modulos.html';
+      }
+    }
+
+    /* ---------- cores aleatórias (fundo e topo) ---------- */
+    function corAleatoria() {
+      const h = Math.floor(Math.random() * 360);
+      const hTopo = (h + 150 + Math.floor(Math.random() * 60)) % 360;
+      const raiz = document.documentElement.style;
+      raiz.setProperty('--cor-fundo', `hsl(${h}, 70%, 78%)`);
+      raiz.setProperty('--cor-topo', `hsl(${hTopo}, 65%, 32%)`);
+    }
+
+    /* ---------- altura da estrada em cada posição x ---------- */
+    function bez(t, a, b, c, d) {
+      const u = 1 - t;
+      return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d;
+    }
+
+    function yDaEstrada(x) {
+      const xm = ((x % 600) + 600) % 600;
+      let p, xl;
+      if (xm >= 150 && xm <= 450) {
+        p = [[150, 75], [300, 180], [300, 180], [450, 285]];
+        xl = xm;
+      } else {
+        p = [[-150, 285], [0, 180], [0, 180], [150, 75]];
+        xl = xm > 450 ? xm - 600 : xm;
+      }
+      let lo = 0, hi = 1;
+      for (let i = 0; i < 40; i++) {
+        const mid = (lo + hi) / 2;
+        if (bez(mid, p[0][0], p[1][0], p[2][0], p[3][0]) < xl) lo = mid; else hi = mid;
+      }
+      const t = (lo + hi) / 2;
+      return bez(t, p[0][1], p[1][1], p[2][1], p[3][1]);
+    }
+
+    /* ---------- monta uma fase por item ---------- */
+    function montarEstrada(itens) {
+      estrada.innerHTML = '';
+      estrada.style.width =
+        Math.max(window.innerWidth, 150 + (itens.length - 1) * ESPACO + 200) + 'px';
+
+      let nAula = 0;
+      itens.forEach((it, i) => {
+        const ehAula = it.tipo === 'AULA';
+        const ehFinal = !ehAula && (it.final === true || i === itens.length - 1);
+
+        if (ehAula) nAula++;
+        it.ehFinal = ehFinal;
+        it.rotulo = ehAula ? 'AULA ' + nAula : ehFinal ? 'DESAFIO FINAL' : 'DESAFIO';
+
+        const x = 150 + i * ESPACO;
+        const y = yDaEstrada(x);
+
+        const fase = document.createElement('div');
+        fase.className = 'fase' +
+          (ehAula ? '' : ehFinal ? ' desafio final' : ' desafio') +
+          (it.concluido ? ' feito' : it.liberado ? '' : ' preso');
+        fase.style.left = x + 'px';
+        fase.style.top = y + 'px';
+
+        const mv = document.createElement('model-viewer');
+        mv.setAttribute('src', ehAula ? MODELOS.aula : ehFinal ? MODELOS.final : MODELOS.desafio);
+        mv.setAttribute('autoplay', '');
+        mv.setAttribute('alt', it.nome);
+
+        const sinal = document.createElement('span');
+        sinal.className = 'sinal';
+        sinal.textContent = it.concluido ? '✓' : it.liberado ? (ehAula ? '▶' : '★') : '🔒';
+
+        const rotulo = document.createElement('span');
+        rotulo.className = 'rotulo';
+        rotulo.textContent = it.rotulo;
+
+        fase.append(mv, sinal, rotulo);
+        fase.addEventListener('click', () => abrirCard(it));
+        estrada.append(fase);
+      });
+    }
+
+    /* ---------- card ---------- */
+    function abrirCard(it) {
+      document.getElementById('card-tag').textContent = it.rotulo;
+      document.getElementById('card-titulo').textContent = it.nome;
+      document.getElementById('card-descricao').textContent =
+        it.liberado ? (it.descricao || '') : 'Conclua a fase anterior para liberar esta.';
+
+      entrar.disabled = !it.liberado;
+      entrar.textContent = it.tipo === 'AULA' ? 'ENTRAR NA AULA' : 'COMEÇAR DESAFIO';
+      entrar.onclick = () => {
+        if (!it.liberado || it.demo) return;
+        const pagina = it.tipo === 'AULA' ? 'MINHAAula.html' : 'desafio.html';
+        location.href = pagina + '?id=' + it.id;
+      };
+
+      card.classList.add('ativo');
+      overlay.classList.add('ativo');
+    }
+
+    function fecharCard() {
+      card.classList.remove('ativo');
+      overlay.classList.remove('ativo');
+    }
+    document.getElementById('fechar').addEventListener('click', fecharCard);
+    overlay.addEventListener('click', fecharCard);
+
+    /* ---------- dados ---------- */
+    function mensagem(texto, erro) {
+      estrada.innerHTML = '';
+      estrada.style.width = '100%';
+      const m = document.createElement('div');
+      m.className = 'mensagem';
+      m.textContent = texto;
+      if (erro) m.style.color = '#b00020';
+      estrada.append(m);
+    }
+
+    async function carregar() {
+      corAleatoria();
+      exigirLogin();
+
+      const idModulo = param('idModulo');
+      if (!idModulo) {
+        tituloModulo.textContent = '';
+        mensagem('Nenhum módulo selecionado. Abra esta página com ?idModulo=ID.');
+        return;
+      }
+
+      mensagem('Carregando fases...');
+
+      try {
+        const mod = await api('/modulos/' + idModulo);
+        idTrilhaAtual = mod.idTrilha || (mod.trilha && mod.trilha.id);
+        tituloModulo.textContent = (mod.nomeModulo || `Módulo ${idModulo}`).toUpperCase();
+
+        const itens = await api('/modulos/' + idModulo + '/progresso?idUsuario=' + idUsuario());
+        console.log('ITENS:', itens);
+
+        if (!itens.length) {
+          mensagem('Este módulo ainda não tem aulas.');
+          return;
+        }
+        montarEstrada(itens);
+      } catch (e) {
+        console.error('Falha ao carregar o módulo:', e);
+        const msg = e.erro || e.error || e.message || 'Erro ao carregar';
+        mensagem((e.status ? e.status + ' - ' : '') + msg, true);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', carregar);
+  </script>
+</body>
+</html>

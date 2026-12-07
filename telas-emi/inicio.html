@@ -1,0 +1,17 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EMI</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body><header id="topo"></header><main id="app"></main><div id="aviso" role="alert"></div><script src="api.js"></script><script>exigirLogin();topo();
+(async () => {
+  const app = document.getElementById("app");
+  app.append(el("h1", "Escolha uma trilha"), el("p", "Cada trilha é uma matéria.", "sub"));
+  try {
+    const trilhas = await api("/trilhas");
+    if (!trilhas.length) app.append(el("p", "Ainda não há trilhas. Cadastre uma pela API (POST /trilhas)."));
+    const lista = el("div", null, "lista");
+    trilhas.forEach(t => {
+      const a = el("a", t.nomeTrilha, "item");
+      a.href = "modulos.html?idTrilha=" + t.idTrilha;
+      lista.append(a);
+    });
+    app.append(lista);
+  } catch (e) { mostrarErro(e); }
+})();
+</script></body></html>
