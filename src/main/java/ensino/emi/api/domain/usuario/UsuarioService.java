@@ -6,7 +6,7 @@ import ensino.emi.api.infra.exception.ConflitoException;
 import ensino.emi.api.infra.exception.CredenciaisInvalidasException;
 import ensino.emi.api.infra.exception.RecursoNaoEncontradoException;
 import org.springframework.data.domain.Sort;
-//import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,20 +16,9 @@ import java.util.List;
 @Transactional(readOnly = true)
 public class UsuarioService {
 
-//    private final UsuarioRepository usuarioRepository;
-//    private final UsuarioInsigniaRepository usuarioInsigniaRepository;
-//    private final PasswordEncoder passwordEncoder;
-//
-//    public UsuarioService(UsuarioRepository usuarioRepository,
-//                          UsuarioInsigniaRepository usuarioInsigniaRepository,
-//                          PasswordEncoder passwordEncoder) {
-//        this.usuarioRepository = usuarioRepository;
-//        this.usuarioInsigniaRepository = usuarioInsigniaRepository;
-//        this.passwordEncoder = passwordEncoder;
-//    }
-
     private final UsuarioRepository usuarioRepository;
     private final UsuarioInsigniaRepository usuarioInsigniaRepository;
+    private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     public UsuarioService(UsuarioRepository usuarioRepository,
                           UsuarioInsigniaRepository usuarioInsigniaRepository) {
@@ -47,8 +36,7 @@ public class UsuarioService {
         Usuario usuario = new Usuario();
         usuario.setNomeUsuario(dados.nomeUsuario().trim());
         usuario.setEmail(email);
-        //usuario.setSenha(passwordEncoder.encode(dados.senha()));
-        usuario.setSenha(dados.senha());
+        usuario.setSenha(passwordEncoder.encode(dados.senha()));
         usuario.setDataNascimento(dados.dataNascimento());
         usuario.setSessaoChat(SessaoChat.criarPadrao());   // salva junto (cascade)
 
@@ -62,10 +50,7 @@ public class UsuarioService {
         Usuario usuario = usuarioRepository.findByEmail(normalizarEmail(dados.email()))
                 .orElseThrow(CredenciaisInvalidasException::new);
 
-//        if (!passwordEncoder.matches(dados.senha(), usuario.getSenha())) {
-//            throw new CredenciaisInvalidasException();
-//        }
-        if (!dados.senha().equals(usuario.getSenha())) {
+        if (!passwordEncoder.matches(dados.senha(), usuario.getSenha())) {
             throw new CredenciaisInvalidasException();
         }
         return UsuarioResponseDTO.de(usuario);
