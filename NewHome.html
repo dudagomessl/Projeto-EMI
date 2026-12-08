@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EMI</title><link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+    <header id="topo">
+
+    </header>
+    <main id="app"></main>
+    <div id="aviso" role="alert"></div>
+    <div class="modulo" id="modulo">
+
+    </div>
+    <script src="api.js"></script>
+    <script>exigirLogin();topo();
+(async () => {
+  const app = document.getElementById("app");
+  app.append(el("h1", "Módulos"), el("p", "Escolha um capítulo.", "sub"));
+  try {
+    const mods = await api("/modulos?idTrilha=" + param("idTrilha"));
+    if (!mods.length) app.append(el("p", "Esta trilha ainda não tem módulos."));
+    const lista = el("div", null, "lista");
+    mods.forEach(m => {
+      const a = el("a", m.nomeModulo, "item");
+      a.append(el("small", m.descricao));
+      a.href = "mapa.html?idModulo=" + m.idModulo;
+      lista.append(a);
+    });
+    app.append(lista);
+  } catch (e) { mostrarErro(e); }
+})();
+</script>
+</body>
+</html>

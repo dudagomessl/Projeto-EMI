@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>EMI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <style>
+    :root {
+      --bg: #030305;
+      --card: #0d0d14;
+      --texto: #f3f4f6;
+      --suave: #9ca3af;
+      --primaria: #8b5cf6;
+      --destaque: #00f0ff;
+      --borda: rgba(139, 92, 246, .3);
+      --ok: #10b981;
+      --erro: #f87171;
+      --sombra: 0 6px 20px rgba(0, 0, 0, .6);
+      --raio: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Nunito", system-ui, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(139, 92, 246, .12) 0%, transparent 70%),
+        linear-gradient(rgba(0, 240, 255, .015) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, .015) 1px, transparent 1px);
+      background-size: 100% 100%, 40px 40px, 40px 40px;
+      color: var(--texto);
+      line-height: 1.5;
+    }
+
+    /* Topo */
+    #topo {
+      background: #07070c;
+      border-bottom: 1px solid rgba(0, 240, 255, .3);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    #topo a {
+      color: #d8b4fe;
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    #topo a:hover {
+      color: var(--destaque);
+      text-decoration: underline;
+    }
+
+    /* Conteúdo */
+    #app {
+      max-width: 720px;
+      margin: 32px auto;
+      padding: 0 16px 80px;
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      margin: 0 0 4px;
+      color: #a5f3fc;
+      text-shadow: 0 0 25px rgba(0, 240, 255, .4);
+    }
+
+    .sub {
+      color: var(--suave);
+      margin: 0 0 24px;
+    }
+
+    /* Questões */
+    .questao {
+      background: var(--card);
+      border: 2px solid var(--borda);
+      border-radius: var(--raio);
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--sombra);
+      transition: border-color .2s, background .2s;
+    }
+
+    .questao>p {
+      margin: 0 0 14px;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .questao label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      margin-top: 8px;
+      border: 2px solid var(--borda);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all .15s;
+    }
+
+    .questao label:hover {
+      border-color: var(--destaque);
+      background: rgba(0, 240, 255, .08);
+    }
+
+    .questao label:has(input:checked) {
+      border-color: var(--destaque);
+      background: rgba(0, 240, 255, .15);
+      font-weight: 700;
+    }
+
+    .questao input[type="radio"] {
+      accent-color: var(--destaque);
+      width: 18px;
+      height: 18px;
+      margin: 0;
+    }
+
+    .questao.errada {
+      border-color: var(--erro);
+      background: rgba(248, 113, 113, .1);
+    }
+
+    /* Botões */
+    button,
+    .btn {
+      display: inline-block;
+      font: inherit;
+      font-weight: 800;
+      color: #000;
+      background: #22d3ee;
+      border: 0;
+      border-radius: 999px;
+      padding: 14px 28px;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 4px 0 #0e7490;
+      transition: transform .1s, box-shadow .1s, opacity .2s;
+    }
+
+    button:hover,
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    button:active,
+    .btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #0e7490;
+    }
+
+    button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Resultado */
+    .caixa {
+      margin-top: 28px;
+      padding: 24px;
+      background: rgba(16, 185, 129, .12);
+      border: 2px solid var(--ok);
+      border-radius: var(--raio);
+      text-align: center;
+    }
+
+    .caixa.ruim {
+      background: rgba(248, 113, 113, .12);
+      border-color: var(--erro);
+    }
+
+    .caixa h2 {
+      margin: 0 0 8px;
+      font-size: 1.6rem;
+    }
+
+    .caixa p {
+      margin: 6px 0;
+    }
+
+    .caixa .btn {
+      margin-top: 14px;
+    }
+
+    /* Aviso de erro */
+    #aviso {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      max-width: 90%;
+      background: var(--erro);
+      color: #000;
+      font-weight: 700;
+      padding: 12px 20px;
+      border-radius: 12px;
+      box-shadow: var(--sombra);
+    }
+
+    #aviso:empty {
+      display: none;
+    }
+
+    @media (max-width: 480px) {
+      h1 {
+        font-size: 1.6rem;
+      }
+
+      .questao {
+        padding: 16px;
+      }
+    }
+  </style>
+  <header id="topo"></header>
+  <main id="app"></main>
+  <div id="aviso" role="alert"></div>
+  <script src="api.js"></script>
+  <script>exigirLogin(); topo();
+    (async () => {
+      const app = document.getElementById("app");
+      const id = param("id");
+      const escolhas = {};
+      try {
+        const d = await api("/desafios/" + id);
+        app.append(el("h1", d.nomeDesafio), el("p", "Para passar, acerte " + d.notaDeCorte + "% ou mais.", "sub"));
+        const blocos = {};
+        d.questoes.forEach((q, n) => {
+          const b = el("div", null, "questao");
+          b.append(el("p", (n + 1) + ". " + q.enunciado));
+          ["A", "B", "C", "D"].forEach(letra => {
+            const l = el("label");
+            const r = el("input"); r.type = "radio"; r.name = "q" + q.idQuestao;
+            r.onchange = () => (escolhas[q.idQuestao] = letra);
+            l.append(r, letra + ") " + q["alternativa" + letra]);
+            b.append(l);
+          });
+          blocos[q.idQuestao] = b;
+          app.append(b);
+        });
+        const enviar = el("button", "Enviar respostas");
+        const saida = el("div");
+        enviar.onclick = async () => {
+          const respostas = Object.entries(escolhas).map(([k, v]) => ({ idQuestao: Number(k), resposta: v }));
+          enviar.disabled = true;
+          try {
+            const r = await api("/desafios/" + id + "/responder", {
+              method: "POST", body: JSON.stringify({ idUsuario: Number(idUsuario()), respostas })
+            });
+            Object.values(blocos).forEach(b => b.classList.remove("errada"));
+            r.questoesErradas.forEach(q => blocos[q] && blocos[q].classList.add("errada"));
+            saida.replaceChildren();
+            const c = el("div", null, "caixa" + (r.aprovado ? "" : " ruim"));
+            c.append(el("h2", r.aprovado ? "Você passou!" : "Ainda não passou"),
+              el("p", "Nota " + r.nota + " — " + r.acertos + " de " + r.totalQuestoes + " certas."),
+              el("p", r.xpGanho ? "+" + r.xpGanho + " XP. Você está no nível " + r.nivelAtual + "." : "Sem XP novo desta vez."));
+            r.missoesConcluidas.forEach(m => c.append(el("p", "Missão cumprida: " + m.titulo)));
+            const volta = el("a", "Voltar ao mapa", "btn");
+            volta.href = "moduloMapa.html?idModulo=" + d.idModulo;
+            c.append(volta);
+            saida.append(c);
+            saida.scrollIntoView({ behavior: "smooth" });
+          } catch (e) { mostrarErro(e); }
+          enviar.disabled = false;
+        };
+        app.append(enviar, saida);
+      } catch (e) { mostrarErro(e); }
+    })();
+  </script>
+</body>
+
+</html>

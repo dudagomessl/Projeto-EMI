@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="pt-br" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trilha Mestra - Visual Novel Lateral</title>
+    
+    <!-- Fontes & Estilos -->
+    <link href="https://fonts.cdnfonts.com/css/ica-rubrik-black" rel="stylesheet">
+    <link href="https://fonts.cdnfonts.com/css/poppins" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        :root {
+            --neon-purple: #c084fc;
+            --neon-cyan: #22d3ee;
+            --dialog-bg: rgba(6, 4, 15, 0.94);
+        }
+
+        body {
+            background-color: #010104;
+            color: #f8fafc;
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            margin: 0;
+            transform: translateZ(0);
+        }
+
+        .font-ica {
+            font-family: 'ICA Rubrik', sans-serif;
+        }
+
+        /* Fundo Estilo Cenário de Jogo */
+        .game-background {
+            background: 
+                radial-gradient(circle at 70% 30%, rgba(192, 132, 252, 0.15) 0%, transparent 60%),
+                radial-gradient(circle at 10% 80%, rgba(34, 211, 238, 0.1) 0%, transparent 50%),
+                linear-gradient(to bottom, #020208, #0a0518);
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+        }
+
+        /* Grid atmosférico */
+        .sci-fi-grid {
+            background-image: linear-gradient(rgba(192, 132, 252, 0.03) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(192, 132, 252, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            opacity: 0.5;
+        }
+
+        /* Personagem Fixo na Lateral */
+        .character-sprite-container {
+            position: absolute;
+            bottom: 150px;
+            left: 5%;
+            z-index: 5;
+            display: flex;
+            justify-content: flex-start;
+            align-items: flex-end;
+            pointer-events: none;
+            
+        }
+
+        @keyframes spriteFloat {
+            0% { transform: translateY(0px); }
+            100% { transform: translateY(-8px); }
+        }
+
+        .character-png {
+            max-height: 480px;
+            width: auto;
+            filter: drop-shadow(0 0 30px rgba(34, 211, 238, 0.35));
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            transform-origin: bottom center;
+          
+        }
+
+        @keyframes loopPerfeito {
+            0%, 100% {
+                transform: scaleX(1) rotate(0deg) translateY(0px) scaleY(1);
+            }
+            25% {
+                transform: scaleX(1) rotate(-10deg) translateY(-8px) scaleY(0.87);
+            }
+            50% {
+                transform: scaleX(1) rotate(0deg) translateY(0px) scaleY(1.1);
+            }
+            75% {
+                transform: scaleX(1) rotate(10deg) translateY(-8px) scaleY(0.87);
+            }
+        }
+
+        /* Caixa de Diálogo Clássica de RPG */
+        .dialogue-box {
+            background: var(--dialog-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 2px solid rgba(192, 132, 252, 0.4);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.9), inset 0 0 20px rgba(34, 211, 238, 0.05);
+            position: absolute;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 92%;
+            max-width: 960px;
+            border-radius: 20px;
+            z-index: 10;
+            padding: 24px 28px;
+        }
+
+        /* Nome do Personagem */
+        .nameplate {
+            background: linear-gradient(135deg, #7c3aed, #06b6d4);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 0 15px rgba(124, 58, 237, 0.5);
+            padding: 4px 16px;
+            border-radius: 8px;
+            display: inline-block;
+            font-size: 12px;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        /* Cursor de Digitação */
+        .typing-cursor::after {
+            content: '▼';
+            display: inline-block;
+            color: var(--neon-cyan);
+            animation: blinkCursor 0.8s infinite;
+            margin-left: 6px;
+            font-size: 10px;
+        }
+
+        @keyframes blinkCursor {
+            0%, 100% { opacity: 1; transform: translateY(0); }
+            50% { opacity: 0; transform: translateY(3px); }
+        }
+
+        /* Input do Jogador */
+        .vn-input {
+            background: rgba(3, 2, 8, 0.9);
+            border: 1px solid rgba(192, 132, 252, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .vn-input:focus {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 20px rgba(34, 211, 238, 0.25);
+            outline: none;
+        }
+
+        /* Aviso de Erro */
+        #aviso {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 50;
+        }
+
+        #aviso:empty {
+            display: none;
+        }
+    </style>
+</head>
+<body class="relative flex flex-col justify-between">
+
+    <!-- Fundo de Cenário e Grade -->
+    <div class="game-background"></div>
+    <div class="sci-fi-grid"></div>
+
+    <!-- Header Discreto Superior -->
+    <header class="w-full max-w-6xl mx-auto z-20 p-4 md:p-6 flex justify-between items-center">
+        <a href="Home.html" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-purple-500/30 bg-purple-950/20 text-purple-200 text-xs tracking-widest uppercase hover:bg-purple-900/40 hover:border-cyan-400 transition-colors backdrop-blur-md">
+            <i class="fa-solid fa-arrow-left text-cyan-400"></i> Sair do CHAT
+        </a>
+    </header>
+
+    <!-- Sprite PNG do Personagem Fixo na Lateral -->
+    <div class="character-sprite-container">
+        <img id="npc-sprite" src="5_sorrindo.png" alt="Oráculo AI" class="character-png" onerror="this.style.display='none'">
+    </div>
+
+    <!-- Caixa de Diálogo Inferior -->
+    <div class="dialogue-box">
+        <div class="flex justify-between items-center">
+            <div id="npc-name" class="nameplate font-ica text-white">EMI</div>
+            <div class="text-[10px] font-mono text-purple-300/60 uppercase">Pressione Enter para enviar</div>
+        </div>
+
+        <!-- Resposta da Tutora -->
+        <div id="dialogue-text" class="text-purple-100 text-sm md:text-base leading-relaxed min-h-[50px] max-h-[160px] overflow-y-auto my-2 font-poppins">
+            Carregando...
+        </div>
+
+        <!-- Área de Input -->
+        <div class="mt-4 pt-3 border-t border-purple-500/20">
+            <form id="chat-form" onsubmit="enviarRespostaDoJogador(event)" class="flex gap-3 items-center">
+                <div class="relative flex-1">
+                    <input 
+                        type="text" 
+                        id="user-input" 
+                        maxlength="2000"
+                        placeholder="Responda ou faça sua pergunta ao Oráculo..." 
+                        autocomplete="off"
+                        class="vn-input w-full rounded-xl px-4 py-3 text-xs md:text-sm text-white placeholder-purple-300/40 font-poppins"
+                    >
+                </div>
+                <button 
+                    type="submit" 
+                    id="btn-enviar"
+                    class="px-5 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-500 text-white text-xs uppercase tracking-widest font-ica hover:brightness-110 active:scale-95 transition-all shadow-lg shrink-0 flex items-center gap-2 disabled:opacity-50"
+                >
+                    <span>Prosseguir</span>
+                    <i class="fa-solid fa-play text-[10px]"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div id="aviso" role="alert"></div>
+
+    <script src="api.js"></script>
+    <script>
+        exigirLogin();
+
+        const dialogueText = document.getElementById("dialogue-text");
+        const userInput = document.getElementById("user-input");
+        const btnEnviar = document.getElementById("btn-enviar");
+
+        function extrairTexto(item) {
+            if (!item) return "";
+            if (typeof item === "string") return item;
+            return item.resposta || item.mensagem || item.texto || item.conteudo || item.fala || "";
+        }
+
+        // 1. Carrega a última mensagem do histórico ao abrir
+        (async () => {
+            try {
+                const historico = await api("/chat/historico?idUsuario=" + idUsuario());
+                if (Array.isArray(historico) && historico.length > 0) {
+                    const ultima = historico[historico.length - 1];
+                    dialogueText.textContent = extrairTexto(ultima) || "Olá! Em que posso ajudar?";
+                } else {
+                    dialogueText.textContent = "Olá! Sou a EMI, sua tutora digital. Qual é a sua dúvida de hoje?";
+                }
+            } catch (e) {
+                dialogueText.textContent = "Olá! Estou pronta para ajudar nos seus estudos.";
+                if (typeof mostrarErro === "function") mostrarErro(e);
+            }
+        })();
+
+        // 2. Envia a pergunta para o back-end
+      async function enviarRespostaDoJogador(event) {
+            event.preventDefault();
+
+            const texto = userInput.value.trim();
+            if (!texto) return;
+
+            userInput.value = "";
+            userInput.disabled = true;
+            btnEnviar.disabled = true;
+            dialogueText.textContent = "Pensando...";
+            dialogueText.classList.add("typing-cursor");
+
+            try {
+                const uid = Number(idUsuario()) || 1;
+                const r = await api("/chat/mensagens", {
+                    method: "POST",
+                    body: JSON.stringify({
+                        idUsuario: uid,
+                        mensagem: texto
+                    })
+                });
+
+                dialogueText.textContent = extrairTexto(r) || JSON.stringify(r);
+            }  
+            catch (e) {
+                console.error("Erro detalhado:", e);
+                dialogueText.textContent = "Erro: " + JSON.stringify(e);
+            }
+
+            finally {
+                dialogueText.classList.remove("typing-cursor");
+                userInput.disabled = false;
+                btnEnviar.disabled = false;
+                userInput.focus();
+            }
+        }
+    </script>
+</body>
+</html>

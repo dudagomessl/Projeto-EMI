@@ -1,0 +1,7 @@
+COMO USAR
+1. Na API: apague os // do arquivo infra/config/CorsConfig.java e suba o projeto.
+2. No VS Code: instale a extensão "Live Server".
+3. Abra esta pasta no VS Code, clique com o botão direito em index.html > "Open with Live Server".
+   (A porta do Live Server é 5500. Crie a variável de ambiente CORS_ORIGENS=http://localhost:5500
+    antes de subir a API.)
+4. Se a API não estiver em http://localhost:8080, mude a primeira linha de api.js.

@@ -1,0 +1,29 @@
+<!doctype html><html lang="pt-BR">
+  <head><meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>EMI</title><link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body><header id="topo"></header><main id="app"></main><div id="aviso" role="alert"></div><script src="api.js"></script><script>exigirLogin();topo();
+(async () => {
+  const app = document.getElementById("app");
+  app.append(el("h1", "Tutora"), el("p", "Tire dúvidas sobre os estudos.", "sub"));
+  const chat = el("div", null, "chat"); app.append(chat);
+  const campo = el("input"); campo.placeholder = "Escreva sua dúvida"; campo.maxLength = 2000;
+  const enviar = el("button", "Enviar");
+  app.append(campo, enviar);
+  const add = (quem, texto) => chat.append(el("div", texto, "msg " + quem));
+  try {
+    (await api("/chat/historico?idUsuario=" + idUsuario())).forEach(m => add(m.remetente, m.mensagem));
+  } catch (e) { mostrarErro(e); }
+  enviar.onclick = async () => {
+    const texto = campo.value.trim();
+    if (!texto) return;
+    add("ALUNO", texto); campo.value = ""; enviar.disabled = true;
+    try {
+      const r = await api("/chat/mensagens", { method: "POST", body: JSON.stringify({ idUsuario: Number(idUsuario()), mensagem: texto }) });
+      add("TUTORA", r.resposta);
+    } catch (e) { mostrarErro(e); }
+    enviar.disabled = false;
+  };
+  campo.onkeydown = e => { if (e.key === "Enter") enviar.click(); };
+})();
+</script></body></html>
